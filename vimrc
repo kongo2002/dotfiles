@@ -13,47 +13,51 @@ call plug#begin()
 
 " editing
 Plug 'godlygeek/tabular'
-Plug 'scrooloose/nerdcommenter'
 Plug 'tpope/vim-surround'
-
-" syntax highlighting
-Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate', 'branch': 'main'}
 
 " make
 Plug 'tpope/vim-dispatch'
 
-" LSP
-Plug 'neovim/nvim-lspconfig'
-Plug 'folke/trouble.nvim'
-
-" lua utils
-Plug 'nvim-lua/plenary.nvim'
-
 " navigation
-Plug 'ibhagwan/fzf-lua', {'branch': 'main'}
 Plug 'kongo2002/vim-space'
-
-" completion
-" (using a tagged version will include a prebuilt fuzzymatch binary)
-Plug 'saghen/blink.cmp', {'tag': 'v1.10.2'}
 
 " database
 Plug 'tpope/vim-dadbod'
 Plug 'kristijanhusak/vim-dadbod-ui'
 Plug 'kristijanhusak/vim-dadbod-completion'
 
-" UI
-Plug 'stevearc/aerial.nvim'
-
-if has('nvim')
-Plug 'nvim-lualine/lualine.nvim'
-Plug 'kyazdani42/nvim-web-devicons'
-else
-Plug 'bling/vim-airline'
-endif
-
 " git
 Plug 'tpope/vim-fugitive'
+
+" colorschemes
+Plug 'jacoborus/tender.vim'
+Plug 'sainnhe/gruvbox-material'
+Plug 'sainnhe/everforest'
+
+" gupta
+Plug 'kongo2002/vim-gupta'
+
+if has('nvim')
+" syntax highlighting
+Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate', 'branch': 'main'}
+
+" LSP
+Plug 'neovim/nvim-lspconfig'
+Plug 'folke/trouble.nvim'
+
+" navigation
+Plug 'ibhagwan/fzf-lua', {'branch': 'main'}
+
+" completion
+" (release tags ship a prebuilt fuzzy matcher binary)
+Plug 'saghen/blink.cmp', {'tag': 'v1.*'}
+
+" UI
+Plug 'stevearc/aerial.nvim'
+Plug 'nvim-lualine/lualine.nvim'
+Plug 'nvim-tree/nvim-web-devicons'
+
+" git
 Plug 'lewis6991/gitsigns.nvim'
 
 " diff
@@ -62,24 +66,14 @@ Plug 'https://forge.barrettruth.com/barrettruth/diffs.nvim'
 " file tree
 Plug 'nvim-tree/nvim-tree.lua'
 
-" terminal
-Plug 'akinsho/toggleterm.nvim'
-
 " colorschemes
 Plug 'shaunsingh/nord.nvim'
 Plug 'marko-cerovac/material.nvim'
-Plug 'jacoborus/tender.vim'
-Plug 'sainnhe/gruvbox-material'
 Plug 'EdenEast/nightfox.nvim'
 Plug 'rebelot/kanagawa.nvim'
-Plug 'sainnhe/everforest'
-
-" golang
-Plug 'ray-x/go.nvim'
-Plug 'ray-x/guihua.lua'
-
-" gupta
-Plug 'kongo2002/vim-gupta'
+else
+Plug 'vim-airline/vim-airline'
+endif
 
 call plug#end()
 
@@ -278,29 +272,17 @@ let &statusline='%f %<#%n %m%*%r%h%w'
 " fileformat, encoding
 let &statusline.='[%{&ff}]%y[%{(&fenc==""?&enc:&fenc)}]'
 
-" show paste if enabled
-let &statusline.='%{&paste?"[paste]":""}'
-
 " current space.vim command
 let &statusline.='%{SSpace()}'
 
 " git branch and commit
 let &statusline.='%{SFugitive()}'
 
-" number of long lines
-let g:num_long_lines = ''
-
-let &statusline.='%#warningmsg#'
-let &statusline.='%{exists("actual_curbuf") ?'
-            \ . 'NumLongLines(0, actual_curbuf) : ""}'
-let &statusline.='%*'
-
-" display search matches
-let &statusline.='%=%{exists("actual_curbuf") ?'
-            \ . 'SearchMatches(actual_curbuf) : ""}'
-
 " line, column, percentage
-let &statusline.='%10(%l,%v%) %P'
+let &statusline.='%=%10(%l,%v%) %P'
+
+" show search match count [n/m]
+set shortmess-=S
 
 " MAPPINGS -------------------------------------------------------------{{{1
 
@@ -346,14 +328,13 @@ cnoremap <C-b> <S-Left>
 cnoremap <C-f> <S-Right>
 
 " bind K to grep
-nnoremap K <cmd>lua require('fzf-lua').grep_cword()<CR>
-vnoremap K <cmd>lua require('fzf-lua').grep_visual()<CR>
+if has('nvim')
+    nnoremap K <cmd>lua require('fzf-lua').grep_cword()<CR>
+    xnoremap K <cmd>lua require('fzf-lua').grep_visual()<CR>
+endif
 
 " use vimgrep without autocommands being invoked
 nmap <Leader>nv :noautocmd vim /
-
-" toggle paste mode
-nmap <silent> <Leader>p :setl paste! paste?<CR>
 
 " toggle wrap
 nmap <silent> <Leader>w :setl wrap! wrap?<CR>
@@ -379,10 +360,6 @@ endif
 " print current syntax item
 nmap <silent> <Leader>si :echo SyntaxItem()<CR>
 
-" Quickfix navigation
-nmap <silent> gc :cnext<CR>
-nmap <silent> gC :cprev<CR>
-
 " Buffer navigation
 nmap <silent> <Leader>bd :bdelete<CR>
 nmap <silent> <A-right> :bnext<CR>
@@ -390,15 +367,14 @@ nmap <silent> <A-left> :bprev<CR>
 nnoremap <silent> <C-j> :bprev<CR>
 nnoremap <silent> <C-k> :bnext<CR>
 
-" nvim-tree mapping
-map <F1> :NvimTreeToggle<CR>
-nmap <silent> <Leader>ff :NvimTreeFindFile!<CR>
+if has('nvim')
+    " nvim-tree mapping
+    map <F1> :NvimTreeToggle<CR>
+    nmap <silent> <Leader>ff :NvimTreeFindFile!<CR>
 
-" Sidebar mapping
-map <F3> :AerialToggle<CR>
-
-" FSwitch mappings
-nmap <silent> <Leader>of :FSHere<CR>
+    " Sidebar mapping
+    map <F3> :AerialToggle<CR>
+endif
 
 " close current window
 nmap <silent> <Leader>cl :close<CR>
@@ -411,10 +387,10 @@ map <F4> :execute 'noautocmd vim /' . expand('<cword>') . '/j **'
             \ <Bar> copen <CR>
 
 " search recursively for highlighted string
-vmap <Leader>v y:noautocmd vimgrep /<C-r>"/ **/*.
+xmap <Leader>v y:noautocmd vimgrep /<C-r>"/ **/*.
 
 " substitute the highlighted string
-vmap <Leader>s y:%s/<C-r>"/
+xmap <Leader>s y:%s/<C-r>"/
 
 " invoke sudo afterwards using 'tee'
 com! SudoW exe 'silent w !sudo tee % >/dev/null' | :edit!
@@ -440,33 +416,6 @@ let g:loaded_spellfile_plugin = 0
 " no need for fancy XML edit mappings
 let g:xml_jump_string = ''
 
-" FSWITCH --------------------------------------------------------------{{{2
-
-if has('autocmd')
-    augroup fswitch_au
-        au!
-        au BufRead,BufNewFile *.h let b:fswitchdst = 'c,C,cc,cpp'
-        au BufRead,BufNewFile *.h let b:fswitchlocs = 'reg:/include/src/,'
-                   \ . 'reg:/include.*/src/,./'
-
-        au BufRead,BufNewFile *.hpp,*.hh let b:fswitchdst = 'cc,cpp'
-        au BufRead,BufNewFile *.hpp,*.hh let b:fswitchlocs = 'reg:/include/src/,'
-                   \ . 'reg:/include.*/src/,./'
-
-        au BufRead,BufNewFile *.c let b:fswitchdst  = 'h'
-        au BufRead,BufNewFile *.c let b:fswitchlocs = 'reg:/src/include/,'
-                   \ . 'reg:|src|include/**|,./'
-
-        au BufRead,BufNewFile *.cc let b:fswitchdst  = 'h,hh'
-        au BufRead,BufNewFile *.cc let b:fswitchlocs = 'reg:/src/include/,'
-                    \ . 'reg:|src|include/**|,./'
-
-        au BufRead,BufNewFile *.cpp let b:fswitchdst  = 'h,hpp'
-        au BufRead,BufNewFile *.cpp let b:fswitchlocs = 'reg:/src/include/,'
-                    \ . 'reg:|src|include/**|,./'
-    augroup END
-endif
-
 " VIM-FUGITIVE ---------------------------------------------------------{{{2
 
 nmap <silent> ,G :G<CR>
@@ -480,53 +429,24 @@ if has('nvim')
     nmap <silent> <leader>ww <cmd>lua require('fzf-lua').lsp_workspace_symbols()<CR>
 endif
 
-" GIST -----------------------------------------------------------------{{{2
-
-let g:gist_detect_filetype = 1
-
 " SURROUND -------------------------------------------------------------{{{2
 
 let g:surround_indent = 1
 
-" ELM-VIM --------------------------------------------------------------{{{2
+" COMMENT --------------------------------------------------------------{{{2
 
-let g:elm_format_autosave = 0
-let g:elm_setup_keybindings = 0
-
-" GO-VIM ---------------------------------------------------------------{{{2
-
-" general settings
-let g:go_autodetect_gopath = 1
-let g:go_fmt_fail_silently = 1
-
-" syntax highlighting
-let g:go_highlight_extra_types = 1
-let g:go_highlight_functions = 1
-let g:go_highlight_function_parameters = 1
-let g:go_highlight_function_calls = 1
-let g:go_highlight_types = 1
-
-" NERDCOMMENTER --------------------------------------------------------{{{2
-
-let NERDSpaceDelims = 1
-let NERDCreateDefaultMappings = 0
-
-nmap <Leader>cc <plug>NERDCommenterComment
-vmap <Leader>cc <plug>NERDCommenterComment
-nmap <Leader>ci <plug>NERDCommenterInvert
-vmap <Leader>ci <plug>NERDCommenterInvert
-nmap <Leader>cs <plug>NERDCommenterSexy
-vmap <Leader>cs <plug>NERDCommenterSexy
-nmap <Leader>cA <plug>NERDCommenterAppend
-vmap <Leader>cA <plug>NERDCommenterAppend
-nmap <Leader>cu <plug>NERDCommenterUncomment
-vmap <Leader>cu <plug>NERDCommenterUncomment
+" gc/gcc commenting (built-in in nvim)
+if !has('nvim')
+    sil! packadd comment
+endif
 
 " NVIM-TREE ------------------------------------------------------------{{{2
 
 " disable loading of default netrw plugin
-let g:loaded_netrw = 1
-let g:loaded_netrwPlugin = 1
+if has('nvim')
+    let g:loaded_netrw = 1
+    let g:loaded_netrwPlugin = 1
+endif
 
 " AIRLNE ---------------------------------------------------------------{{{2
 
@@ -547,21 +467,11 @@ let g:airline#extensions#tabline#show_buffers = 1
 " disable select mode mappings due to problems with snipmate
 let g:space_disable_select_mode = 1
 
-" TIMESTAMP ------------------------------------------------------------{{{2
-
-let g:timestamp_rep='%c'
-
 " TO_HTML --------------------------------------------------------------{{{2
 
 let html_number_lines = 0 " don't show line numbers
 "let html_use_css = 1     " don't use inline stylesheets
 "let html_no_pre = 1      " don't enclose in <pre> tags
-
-" VIMERL ---------------------------------------------------------------{{{2
-
-let erlang_show_errors = 0
-let erlang_skel_replace = 0
-
 
 " FILETYPE SPECIFICS ---------------------------------------------------{{{1
 
@@ -602,8 +512,11 @@ let g:python_highlight_all = 1
 
 " GO -------------------------------------------------------------------{{{2
 
-" deactivate overriding `K` mapping
-let g:go_doc_keywordprg_enabled = 0
+let g:go_highlight_extra_types = 1
+let g:go_highlight_functions = 1
+let g:go_highlight_function_parameters = 1
+let g:go_highlight_function_calls = 1
+let g:go_highlight_types = 1
 
 " OCAML ----------------------------------------------------------------{{{2
 
@@ -627,8 +540,8 @@ function! VSetSearch()
     let @@ = tmp
 endfunction
 
-vnoremap * :<C-u>call VSetSearch()<CR>//<CR>
-vnoremap # :<C-u>call VSetSearch()<CR>??<CR>
+xnoremap * :<C-u>call VSetSearch()<CR>//<CR>
+xnoremap # :<C-u>call VSetSearch()<CR>??<CR>
 
 " DiffOrig - compare current buffer with original ----------------------{{{2
 if !exists(':DiffOrig')
@@ -668,120 +581,6 @@ function! LastCurPos()
     if line("'\"") > 0 && line ("'\"") <= line("$")
         norm! g`"
     endif
-endfunction
-
-" SearchMatches() - get number of search matches -----------------------{{{2
-function! SearchMatches(id)
-    try
-        if a:id != bufnr('')
-            return ''
-        endif
-
-        if getreg('/') == '' | return '' | endif
-        if line('$') > 5000 | return '' | endif
-
-        let [buf, lnum, cnum, off] = getpos('.')
-        let [l, c] = searchpos(@/, 'cnbW')
-        if lnum != l || cnum != c | return '' | endif
-
-        let above = 1
-        let below = 0
-
-        while 1
-            let [l, c] = searchpos(@/, 'bW')
-            if l == 0 && c == 0 | break | endif
-
-            let above += 1
-            if above + below > 100
-                call setpos('.', [buf, lnum, cnum, off])
-                return ''
-            endif
-        endwhile
-
-        call setpos('.', [buf, lnum, cnum, off])
-
-        while 1
-            let [l, c] = searchpos(@/, 'W')
-            if l == 0 && c == 0 | break | endif
-
-            let below += 1
-            if above + below > 100
-                call setpos('.', [buf, lnum, cnum, off])
-                return ''
-            endif
-        endwhile
-
-        call setpos('.', [buf, lnum, cnum, off])
-
-        return above . '/' . (above + below)
-
-    catch /.*/
-        return ''
-    endtry
-endfunction
-
-" NumLongLines() - return number of long lines -------------------------{{{2
-function! NumLongLines(update, ...)
-    if a:0
-        if a:1 != bufnr("")
-            return ''
-        endif
-    endif
-
-    if line('$') > 5000
-        return ''
-    endif
-
-    if !a:update | return g:num_long_lines | endif
-    let l:max = (&tw ? &tw : 80) + 1
-    let l:i = 1
-    let l:count = 0
-    while l:i <= line('$')
-        if virtcol([l:i, '$']) > l:max
-            let l:count += 1
-        endif
-        let l:i += 1
-    endwhile
-    if l:count > 0
-        let g:num_long_lines = '['.l:count.']'
-    else
-        let g:num_long_lines = ''
-    endif
-endfunction
-
-" FSearch() - search while skipping closed folds -----------------------{{{2
-function! FSearch()
-    let pat = input("/")
-    let start = line(".")
-    let cur = start
-    let last = line("$")
-    while cur <= last
-        let fold_end = foldclosedend(cur)
-        if fold_end != -1
-            let cur = fold_end + 1
-        endif
-        let txt = getline(cur)
-        if txt =~ pat
-            let i = stridx(txt, pat)
-            call cursor(cur, i+1)
-            return
-        endif
-        let cur += 1
-    endwhile
-    let cur = 0
-    while cur <= start
-        let fold_end = foldclosedend(cur)
-        if fold_end != -1
-            let cur = fold_end + 1
-        endif
-        let txt = getline(cur)
-        if txt =~ pat
-            let i = stridx(txt, pat)
-            call cursor(cur, i+1)
-            return
-        endif
-        let cur += 1
-    endwhile
 endfunction
 
 " RemoveTrailingWhitespace() - remove trailing whitespace --------------{{{2
@@ -934,6 +733,8 @@ sil! nunmap gra
 sil! xunmap gra
 sil! nunmap grr
 sil! nunmap gri
+sil! nunmap grt
+sil! nunmap grx
 sil! nunmap gO
 
 set completeopt=menuone,noselect,noinsert
@@ -961,14 +762,23 @@ require('blink.cmp').setup {
   signature = {
     enabled = true,
   },
+  sources = {
+    per_filetype = {
+      sql = { 'dadbod', inherit_defaults = true },
+      mysql = { 'dadbod', inherit_defaults = true },
+      plsql = { 'dadbod', inherit_defaults = true },
+    },
+    providers = {
+      dadbod = { name = 'Dadbod', module = 'vim_dadbod_completion.blink' },
+    },
+  },
 }
 
 vim.api.nvim_create_autocmd('LspAttach', {
     group = vim.api.nvim_create_augroup('custom_lsp_au', {}),
     callback = function(args)
         local function set_key(lhs, cb, desc)
-            local opts = { noremap = true, silent = true, callback = cb, desc = desc }
-            vim.api.nvim_buf_set_keymap(args.buf, 'n', lhs, '', opts)
+            vim.keymap.set('n', lhs, cb, { buf = args.buf, silent = true, desc = desc })
         end
 
         set_key('gD', vim.lsp.buf.declaration,
@@ -989,29 +799,23 @@ vim.api.nvim_create_autocmd('LspAttach', {
             'show code actions (LSP)')
         set_key('gr', vim.lsp.buf.references,
             'show references (LSP)')
-        set_key('<leader>e', function() vim.diagnostic.open_float(0, {scope="line"}) end,
+        set_key('<leader>e', vim.diagnostic.open_float,
             'show diagnostics (LSP)')
         set_key('<leader>q', vim.diagnostic.setloclist,
             'show diagnostics on location list (LSP)')
-        set_key('<leader>f', function() vim.lsp.buf.format { async = true } end,
+        set_key('<leader>f', function()
+            vim.lsp.buf.format {
+                async = true,
+                -- ts_ls formatting fights with eslint
+                filter = function(client) return client.name ~= 'ts_ls' end,
+            }
+        end,
             'format code (LSP)')
     end,
 })
 
 -- nvim-tree
 require("nvim-tree").setup()
-
--- golang
-require('go').setup {
-  lsp_codelens = false
-}
-
-vim.lsp.config('*', {
-    capabilites = require('blink.cmp').get_lsp_capabilities()
-})
-
--- disable inline type hints
-vim.lsp.inlay_hint.enable(false)
 
 -- configure diagnostic signs
 vim.diagnostic.config({
@@ -1057,47 +861,14 @@ vim.lsp.enable('clangd')
 
 -- kotlin
 vim.lsp.enable('kotlin_language_server')
-vim.lsp.config('kotlin_language_server', {
-    root_dir = function(f)
-        return require'lspconfig.util'.root_pattern("build.gradle.kts")(f)
-    end,
-})
 
 -- vue - volar
 -- `npm install -g @vue/language-server`
-local function get_vue_typescript_server_path(root_dir)
-    local lsputil = require 'lspconfig.util'
-    local found_ts = ''
-    local function check_dir(path)
-        found_ts =  lsputil.path.join(path, 'node_modules', 'typescript', 'lib')
-        if lsputil.path.exists(found_ts) then
-            return path
-        end
-    end
-    if lsputil.search_ancestors(root_dir, check_dir) then
-        return found_ts
-    else
-        return nil
-    end
-end
-
 vim.lsp.enable('vue_ls')
-vim.lsp.config('vue_ls', {
-    on_new_config = function(new_config, new_root_dir)
-        new_config.init_options.typescript.tsdk = get_vue_typescript_server_path(new_root_dir)
-    end
-})
 
 -- typescript
 -- `npm install -g typescript typescript-language-server`
 vim.lsp.enable('ts_ls')
-vim.lsp.config('ts_ls', {
-    on_attach = function(client, bufnr)
-        -- in older nvim this was `resolved_capabilities`
-        client.server_capabilities.documentFormattingProvider = false
-        client.server_capabilities.documentRangeFormattingProvider = false
-    end,
-})
 
 -- rust - rust-analyzer (rust >= 1.65)
 -- `rustup component add rust-analyzer`
@@ -1135,12 +906,6 @@ vim.lsp.enable('dartls')
 -- eslint
 -- `npm install -g vscode-langservers-extracted
 vim.lsp.enable('eslint')
-vim.lsp.config('eslint', {
-    on_attach = function(client, bufnr)
-        -- override the default formatting from tsserver
-        vim.api.nvim_buf_set_keymap(bufnr, 'n', '<leader>f', '<cmd>EslintFixAll<CR>', { noremap = true, silent = true })
-    end,
-})
 
 -- git signs
 require('gitsigns').setup {
@@ -1148,7 +913,7 @@ require('gitsigns').setup {
     local gs = package.loaded.gitsigns
     local function map(mode, l, r, opts)
       opts = opts or {}
-      opts.buffer = bufnr
+      opts.buf = bufnr
       vim.keymap.set(mode, l, r, opts)
     end
 
@@ -1194,6 +959,8 @@ callback = function()
   require('nvim-treesitter.parsers').gupta = {
     install_info = {
       url = 'https://github.com/kongo2002/tree-sitter-gupta',
+      -- nvim-treesitter defaults to 'main'
+      branch = 'master',
     },
   }
 end})
@@ -1212,8 +979,8 @@ require('nvim-treesitter').install {
   'gitcommit',
   'glsl',
   'go',
+  'gupta',
   'hcl',
-  'html',
   'html',
   'javascript',
   'json',
@@ -1240,6 +1007,14 @@ require('nvim-treesitter').install {
   'yaml',
 }
 
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('custom_ts_au', {}),
+  callback = function(args)
+    -- not every filetype has a parser installed
+    pcall(vim.treesitter.start, args.buf)
+  end,
+})
+
 require('trouble').setup {
   auto_jump = {},
   warn_no_results = false,
@@ -1251,10 +1026,42 @@ vim.keymap.set('n', '<leader>T', function()
     })
 end, {})
 
-require("toggleterm").setup {
-  direction = 'float',
-  open_mapping = [[<c-y>]],
-}
+local term = { buf = -1, win = -1 }
+
+local function toggle_term()
+  if vim.api.nvim_win_is_valid(term.win) then
+    vim.api.nvim_win_hide(term.win)
+    return
+  end
+  if not vim.api.nvim_buf_is_valid(term.buf) then
+    term.buf = vim.api.nvim_create_buf(false, true)
+  end
+  local width = math.floor(vim.o.columns * 0.8)
+  local height = math.floor(vim.o.lines * 0.8)
+  term.win = vim.api.nvim_open_win(term.buf, true, {
+    relative = 'editor',
+    width = width,
+    height = height,
+    col = math.floor((vim.o.columns - width) / 2),
+    row = math.floor((vim.o.lines - height) / 2),
+    style = 'minimal',
+    border = 'rounded',
+  })
+  if vim.bo[term.buf].buftype ~= 'terminal' then
+    vim.fn.jobstart(vim.o.shell, { term = true })
+    -- drop the dead buffer so the next toggle spawns a fresh shell
+    vim.api.nvim_create_autocmd('TermClose', {
+      buffer = term.buf,
+      once = true,
+      callback = function(ev)
+        vim.schedule(function() vim.api.nvim_buf_delete(ev.buf, { force = true }) end)
+      end,
+    })
+  end
+  vim.cmd.startinsert()
+end
+
+vim.keymap.set({ 'n', 'i', 't' }, '<c-y>', toggle_term)
 
 require('fzf-lua').setup {
   -- max-perf profile: similar to 'fzf-native' and disables icons globally
