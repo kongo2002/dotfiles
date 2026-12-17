@@ -854,6 +854,16 @@ vim.lsp.enable('pyright')
 
 -- c#/.net - roslyn-language-server
 -- `dotnet tool install --global roslyn-language-server --prerelease`
+-- only on MacOS the native file watcher keeps roslyn open too long
+if vim.fn.has('mac') == 1 then
+    vim.lsp.config('roslyn_ls', {
+        capabilities = {
+            workspace = {
+                didChangeWatchedFiles = { dynamicRegistration = false },
+            },
+        },
+    })
+end
 vim.lsp.enable('roslyn_ls')
 
 -- c - clangd
