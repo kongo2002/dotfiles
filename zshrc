@@ -214,7 +214,6 @@ setopt pushd_to_home
 
 # completion
 setopt always_to_end
-setopt complete_aliases
 setopt complete_in_word
 setopt glob_complete
 setopt list_packed
