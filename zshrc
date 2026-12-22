@@ -180,10 +180,6 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 # Include non-hidden directories in globbed file completions
 # for certain commands
 #
-zstyle ':completion::complete:*' '\'
-
-#  tag-order 'globbed-files directories' all-files
-#
 zstyle ':completion::complete:*:tar:directories' file-patterns '*~.*(-/)'
 
 # Don't complete backup files as executables
