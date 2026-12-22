@@ -427,6 +427,8 @@ if has('nvim')
     nmap <silent> <leader>g <cmd>lua require('fzf-lua').git_files()<CR>
     nmap <silent> <leader>bb <cmd>lua require('fzf-lua').buffers()<CR>
     nmap <silent> <leader>ww <cmd>lua require('fzf-lua').lsp_workspace_symbols()<CR>
+    nmap <silent> <leader>h <cmd>lua require('fzf-lua').git_bcommits({ follow = true, winopts = { preview = { hidden = false } } })<CR>
+    xmap <silent> <leader>h <cmd>lua require('fzf-lua').git_bcommits({ winopts = { preview = { hidden = false } } })<CR>
 endif
 
 " SURROUND -------------------------------------------------------------{{{2
