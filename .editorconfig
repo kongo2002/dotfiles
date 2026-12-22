@@ -1,0 +1,6 @@
+root = true
+
+[{zshrc,zprofile,zsh/*}]
+indent_style = space
+indent_size = 4
+shell_variant = zsh
