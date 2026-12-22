@@ -189,6 +189,7 @@ zstyle ':completion:*:complete:-command-::commands' ignored-patterns '*\~'
 # Separate matches into groups
 #
 zstyle ':completion:*:matches' group 'yes'
+zstyle ':completion:*' group-name ''
 
 # Describe each match group.
 #
