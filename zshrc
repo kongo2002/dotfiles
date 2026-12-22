@@ -7,10 +7,10 @@ promptinit
 
 # source zsh config files
 if [[ -d "${HOME}/.zsh" ]]; then
-    for config_file ($HOME/.zsh/*.zsh) source $config_file
+    for config_file ($HOME/.zsh/*.zsh); do source $config_file; done
 fi
 
-if (( $+commands[tig] )); then
+if (($+commands[tig])); then
     alias tiga='tig --all'
 fi
 
@@ -24,11 +24,11 @@ alias urldecode='python3 -c "import sys, urllib.parse as ul; \
 alias urlencode='python3 -c "import sys, urllib.parse as ul; \
     print (ul.quote_plus(sys.argv[1]))"'
 
-if (( $+commands[nvim] )); then
+if (($+commands[nvim])); then
     alias vim=nvim
 fi
 
-if (( $+commands[timew] )); then
+if (($+commands[timew])); then
     alias tiday='timew summary :id'
     alias tiweek='timew summary :week :id'
 fi
@@ -49,10 +49,10 @@ alias urlencode='python3 -c "import sys, urllib.parse as ul; print(ul.quote_plus
 
 waitfor() {
     local process
-    pgrep "$@" > /dev/null 2>&1 || return 1
+    pgrep "$@" >/dev/null 2>&1 || return 1
     for process in "$@"; do
         echo -n "Waiting for '$process' "
-        while pgrep "$process" > /dev/null 2>&1; do
+        while pgrep "$process" >/dev/null 2>&1; do
             echo -n "."
             sleep 30
         done
@@ -70,7 +70,7 @@ alias gd='git diff'
 alias gf='git fetch'
 alias ga='git add'
 
-if (( $+commands[timew] )); then
+if (($+commands[timew])); then
     alias tiday='timew summary :id'
     alias tiweek='timew summary :week :id'
 fi
@@ -93,7 +93,7 @@ else
 
     function _kongo_precmd() {
         function async() {
-            printf "%s %%~" "$(git_prompt)" >| $_KONGO_ASYNC_COMM
+            printf "%s %%~" "$(git_prompt)" >|$_KONGO_ASYNC_COMM
             kill -s USR1 $$
         }
 
@@ -101,7 +101,7 @@ else
             kill -s HUP $_KONGO_ASYNC_PROMPT >/dev/null 2>&1 || :
         fi
 
-        async &!
+        async &|
         _KONGO_ASYNC_PROMPT=$!
     }
 
@@ -145,7 +145,7 @@ function zle-keymap-select {
     fi
 }
 zle -N zle-keymap-select
-zle-line-init() { echo -ne '\e[6 q' }
+zle-line-init() { echo -ne '\e[6 q'; }
 zle -N zle-line-init
 
 LISTMAX=0
@@ -175,7 +175,6 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 #zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 ## case-insensitive,partial-word and then substring completion
 #zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
-
 
 # Include non-hidden directories in globbed file completions
 # for certain commands
@@ -270,7 +269,7 @@ fi
 # source zsh-autocompletions
 #   <https://github.com/zsh-users/zsh-autosuggestions>
 if [[ -s ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
-    if (( $+commands[zshist] )); then
+    if (($+commands[zshist])); then
         _zsh_autosuggest_strategy_zshist() {
             suggestion=$(zshist search --limit 1 -- "$1")
         }
@@ -280,7 +279,7 @@ if [[ -s ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
     source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
 
-if (( $+commands[scmpuff] )); then
+if (($+commands[scmpuff])); then
     eval "$(scmpuff init -s)"
 
     # integrate scm-puff with flutter
@@ -298,11 +297,11 @@ if [ -x "$HOME/.gradle-wrapper.sh" ]; then
     alias gradle="$HOME/.gradle-wrapper.sh"
 fi
 
-if (( $+commands[direnv] )); then
+if (($+commands[direnv])); then
     eval "$(direnv hook zsh)"
 fi
 
-if (( $+commands[zoxide] )); then
+if (($+commands[zoxide])); then
     eval "$(zoxide init zsh)"
 fi
 
@@ -319,13 +318,13 @@ if [ -f "$HOME/programs/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/programs
 if [ -f "$HOME/programs/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/programs/google-cloud-sdk/completion.zsh.inc"; fi
 
 # opam (ocaml) configuration
-[[ ! -r "$HOME/.opam/opam-init/init.zsh" ]] || source "$HOME/.opam/opam-init/init.zsh" > /dev/null 2> /dev/null
+[[ ! -r "$HOME/.opam/opam-init/init.zsh" ]] || source "$HOME/.opam/opam-init/init.zsh" >/dev/null 2>/dev/null
 
 # fnm
 FNM_PATH="$HOME/.local/share/fnm"
 if [ -d "$FNM_PATH" ]; then
-  export PATH="$PATH:$HOME/.local/share/fnm"
-  eval "$(fnm env --use-on-cd --shell zsh)"
+    export PATH="$PATH:$HOME/.local/share/fnm"
+    eval "$(fnm env --use-on-cd --shell zsh)"
 fi
 
 # bun
@@ -336,7 +335,7 @@ fi
 
 # History settings
 #
-if (( $+commands[zshist] )); then
+if (($+commands[zshist])); then
     unset HISTFILE
     HISTSIZE=100000
     SAVEHIST=0

@@ -1,4 +1,3 @@
-
 if [[ "$(uname -s)" != "Darwin" ]]; then
     return 0
 fi

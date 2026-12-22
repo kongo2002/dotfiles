@@ -12,7 +12,7 @@ export MANPATH="$MANPATH:$HOME/.local/share/man"
 
 # source zprofile files
 if [[ -d "${HOME}/.zsh" ]]; then
-    for profile_file ($HOME/.zsh/*.zprofile) source $profile_file
+    for profile_file ($HOME/.zsh/*.zprofile); do source $profile_file; done
 fi
 
 # k8s
