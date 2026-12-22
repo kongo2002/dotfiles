@@ -10,7 +10,7 @@ if [[ -d "${HOME}/.zsh" ]]; then
     for config_file ($HOME/.zsh/*.zsh) source $config_file
 fi
 
-if [[ -x $(which tig) ]]; then
+if (( $+commands[tig] )); then
     alias tiga='tig --all'
 fi
 
@@ -24,11 +24,11 @@ alias urldecode='python3 -c "import sys, urllib.parse as ul; \
 alias urlencode='python3 -c "import sys, urllib.parse as ul; \
     print (ul.quote_plus(sys.argv[1]))"'
 
-if [[ -x $(which nvim) ]]; then
+if (( $+commands[nvim] )); then
     alias vim=nvim
 fi
 
-if [[ -x $(which timew) ]]; then
+if (( $+commands[timew] )); then
     alias tiday='timew summary :id'
     alias tiweek='timew summary :week :id'
 fi
@@ -70,7 +70,7 @@ alias gd='git diff'
 alias gf='git fetch'
 alias ga='git add'
 
-if [[ -x $(which timew) ]]; then
+if (( $+commands[timew] )); then
     alias tiday='timew summary :id'
     alias tiweek='timew summary :week :id'
 fi
@@ -270,7 +270,7 @@ fi
 # source zsh-autocompletions
 #   <https://github.com/zsh-users/zsh-autosuggestions>
 if [[ -s ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
-    if [[ -x $(which zshist) ]]; then
+    if (( $+commands[zshist] )); then
         _zsh_autosuggest_strategy_zshist() {
             suggestion=$(zshist search --limit 1 -- "$1")
         }
@@ -280,7 +280,7 @@ if [[ -s ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
     source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
 
-if [[ -x $(which scmpuff) ]]; then
+if (( $+commands[scmpuff] )); then
     eval "$(scmpuff init -s)"
 
     # integrate scm-puff with flutter
@@ -298,11 +298,11 @@ if [ -x "$HOME/.gradle-wrapper.sh" ]; then
     alias gradle="$HOME/.gradle-wrapper.sh"
 fi
 
-if [[ -x $(which direnv) ]]; then
+if (( $+commands[direnv] )); then
     eval "$(direnv hook zsh)"
 fi
 
-if [[ -x $(which zoxide) ]]; then
+if (( $+commands[zoxide] )); then
     eval "$(zoxide init zsh)"
 fi
 
@@ -336,7 +336,7 @@ fi
 
 # History settings
 #
-if [[ -x $(which zshist) ]]; then
+if (( $+commands[zshist] )); then
     unset HISTFILE
     HISTSIZE=100000
     SAVEHIST=0

@@ -4,7 +4,7 @@ if [[ "$(uname -s)" != "Linux" ]]; then
     return 0
 fi
 
-if [[ -x $(which eza) ]]; then
+if (( $+commands[eza] )); then
     alias ls='eza'
     alias ll='eza -l --git --no-permissions --octal-permissions'
     alias l='eza -la --git --no-permissions --octal-permissions'
